@@ -10,6 +10,7 @@ Includes web-server on port **9080** with REST API under **`/api/v1`** (articles
 
 - Maven 3
 - JDK 21
+- Docker
 
 ## How to build:
 
