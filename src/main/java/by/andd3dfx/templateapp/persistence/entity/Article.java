@@ -30,7 +30,7 @@ public class Article {
     @Column
     private Long id;
 
-    @Column
+    @Column(length = 100)
     private String title;
 
     @Column
@@ -39,7 +39,7 @@ public class Article {
     @Column
     private String text;
 
-    @Column
+    @Column(length = 50)
     private String author;
 
     @Column(name = "date_created")

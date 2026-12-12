@@ -25,7 +25,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PagedModel;
 import org.springframework.data.web.SortDefault;
 import org.springframework.http.HttpStatus;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -74,7 +73,7 @@ public class ArticleController {
     @ResponseStatus(HttpStatus.CREATED)
     public ArticleDto createArticle(
             @Parameter(description = "New article's data", hidden = true)
-            @Validated
+            @Valid
             @org.springframework.web.bind.annotation.RequestBody ArticleDto newArticleDto
     ) {
         return articleService.create(newArticleDto);
@@ -105,7 +104,7 @@ public class ArticleController {
             summary = "Update article",
             requestBody = @RequestBody(
                     required = true,
-                    description = "Exactly one of title, summary, or text may be set (see @OnlyOneFieldModified).",
+                    description = "Exactly one of title, summary, or text may be set (see @OnlyOneFieldModified). The author cannot be changed via PATCH.",
                     content = @Content(
                             mediaType = "application/json",
                             schema = @Schema(implementation = ArticleUpdateDto.class),
@@ -132,7 +131,7 @@ public class ArticleController {
             @Parameter(description = "Article id", example = "2")
             @PathVariable("id") Long id,
             @Parameter(hidden = true)
-            @Validated
+            @Valid
             @org.springframework.web.bind.annotation.RequestBody ArticleUpdateDto articleUpdateDto
     ) {
         return articleService.update(id, articleUpdateDto);

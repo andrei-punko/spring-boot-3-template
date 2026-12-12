@@ -1,4 +1,4 @@
-package by.andd3dfx.templateapp.config;
+package by.andd3dfx.templateapp.configs;
 
 import by.andd3dfx.templateapp.api.ApiPaths;
 import io.swagger.v3.oas.models.OpenAPI;

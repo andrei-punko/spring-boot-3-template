@@ -24,7 +24,7 @@ Includes web-server on port **9080** with REST API under **`/api/v1`** (articles
 
 Use [run.bat](./run.bat) script
 
-## Start application (vs in-memory DB H2) by running executable jar:
+## Start application (with in-memory DB H2) by running executable jar:
 
     java -jar target/spring-boot-3-template-0.0.1-SNAPSHOT.jar \
      --spring.datasource.url=jdbc:h2:mem:testdb \
@@ -38,7 +38,7 @@ Use [run.bat](./run.bat) script
     java -jar target/spring-boot-3-template-0.0.1-SNAPSHOT.jar \
      --spring.profiles.active=dev
 
-## Start application (vs in-memory DB H2) using Maven:
+## Start application (with in-memory DB H2) using Maven:
 
     mvn spring-boot:run -Dspring-boot.run.arguments="\
     --spring.datasource.url=jdbc:h2:mem:testdb \
@@ -53,19 +53,19 @@ Use [run.bat](./run.bat) script
 
 ## Start Docker containers (application & Postgres DB) using existing images:
 
-    docker-compose up
+    docker compose up
 
 ## Build images, force recreate and start Docker containers (application & Postgres DB):
 
-    docker-compose up --build --force-recreate
+    docker compose up --build --force-recreate
 
 ## Stop and delete containers:
 
-    docker-compose down
+    docker compose down
 
 ## Run functional tests:
 
-Start the application first (for example with `docker-compose up` or the `dev` profile), then:
+Start the application first (for example with `docker compose up` or the `dev` profile), then:
 
     cd func-test
     ./gradlew test        # Linux/macOS
@@ -127,7 +127,7 @@ Spring profile **`dev`** selects in-memory **H2** (`application-dev.properties`)
 
 1. **Runnable JAR:** `mvn clean package`, then run `java -jar target/spring-boot-3-template-0.0.1-SNAPSHOT.jar` with the right profile and `DB_*` (or `--spring.profiles.active=dev` for H2).
 2. **Docker image:** `docker build ./ -t backend-template-app` (the build expects `target/*.jar` to exist—run `mvn package` first).
-3. **Docker Compose:** `docker-compose up --build` brings up Postgres and the service with healthchecks and optional `.env`.
+3. **Docker Compose:** `docker compose up --build` brings up Postgres and the service with healthchecks and optional `.env`.
 
 ## Security (production)
 

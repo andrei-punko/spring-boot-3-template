@@ -178,6 +178,7 @@
 				  </execution>
 				</executions>
 				<configuration>
+					<!-- DTOs and configuration classes are excluded from the coverage report. -->
 					<excludes>
 						<exclude>**/configs/**</exclude>
 						<exclude>**/dto/**</exclude>

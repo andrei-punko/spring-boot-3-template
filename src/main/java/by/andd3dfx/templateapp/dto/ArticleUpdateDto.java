@@ -18,7 +18,7 @@ import lombok.NoArgsConstructor;
 @JsonInclude(Include.NON_NULL)
 @OnlyOneFieldModified
 @Schema(
-        description = "Patch body: set exactly one of title, summary, or text",
+        description = "Patch body: set exactly one of title, summary, or text; the author cannot be changed",
         example = "{\"title\":\"Updated title\"}")
 public class ArticleUpdateDto {
 
