@@ -24,13 +24,15 @@ services:
     restart: always
     ports:
       - "9080:9080"
+    volumes:
+      - app_logs:/var/log/spring-boot-3-template
     depends_on:
       postgres:
         condition: service_healthy
     environment:
-      DB_URL: ${DB_URL:-jdbc:postgresql://postgres:5432/templatedb}
-      DB_USER: ${DB_USER:-template-app-user}
-      DB_PASSWORD: ${DB_PASSWORD:-template-app-password}
+      DB_URL: ${DB_URL:-jdbc:postgresql://postgres:5432/${POSTGRES_DB:-templatedb}}
+      DB_USER: ${DB_USER:-${POSTGRES_USER:-template-app-user}}
+      DB_PASSWORD: ${DB_PASSWORD:-${POSTGRES_PASSWORD:-template-app-password}}
     networks:
       - template-app
     healthcheck:
@@ -38,6 +40,7 @@ services:
       interval: 1m
       timeout: 10s
       retries: 3
+      start_period: 30s
 
 networks:
   template-app:
@@ -45,3 +48,4 @@ networks:
 
 volumes:
   postgres_data:
+  app_logs:
