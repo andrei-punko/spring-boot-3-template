@@ -33,12 +33,14 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.web.context.WebApplicationContext;
 
 @ContextConfiguration(initializers = IntegrationTestInitializer.class)
 @SpringBootTest
 @WebAppConfiguration
+@Transactional
 class ArticleControllerTest {
 
     private MockMvc mockMvc;
@@ -272,7 +274,7 @@ class ArticleControllerTest {
             .andExpect(jsonPath("$.number", is(0)))
             .andExpect(jsonPath("$.size", is(5)))
             .andExpect(jsonPath("$.totalPages", is(2)))
-            .andExpect(jsonPath("$.totalElements", is(9)));
+            .andExpect(jsonPath("$.totalElements", is(10)));
     }
 
     @Test
