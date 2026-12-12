@@ -63,6 +63,17 @@ Use [run.bat](./run.bat) script
 
     docker-compose down
 
+## Run functional tests:
+
+Start the application first (for example with `docker-compose up` or the `dev` profile), then:
+
+    cd func-test
+    ./gradlew test        # Linux/macOS
+    gradlew.bat test      # Windows
+
+The service URL defaults to `http://localhost:9080`; override it with the `SERVICE_URL` environment variable.
+Reports are written to `func-test/build/reports/tests/test/index.html`.
+
 ## Link for quick check:
 
 - Articles: http://localhost:9080/api/v1/articles  

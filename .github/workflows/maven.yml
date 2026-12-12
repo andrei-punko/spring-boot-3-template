@@ -27,10 +27,27 @@ jobs:
       - name: Build with Maven wrapper
         run: ./mvnw -B package --file pom.xml
 
+      - name: Run functional tests
+        run: |
+          java -jar target/spring-boot-3-template-0.0.1-SNAPSHOT.jar --spring.profiles.active=dev > target/app.log 2>&1 &
+          APP_PID=$!
+          trap "kill $APP_PID" EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:9080/actuator/health > /dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl -fsS http://localhost:9080/actuator/health
+          cd func-test
+          ./gradlew test --console=plain
+
       - name: Upload test reports on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: surefire-reports
-          path: target/surefire-reports/
+          name: test-reports
+          path: |
+            target/surefire-reports/
+            func-test/build/reports/tests/
           if-no-files-found: ignore
