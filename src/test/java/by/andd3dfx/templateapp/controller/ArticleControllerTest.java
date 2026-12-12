@@ -26,6 +26,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -277,6 +279,36 @@ class ArticleControllerTest {
             .andExpect(jsonPath("$.page.size", is(5)))
             .andExpect(jsonPath("$.page.totalPages", is(2)))
             .andExpect(jsonPath("$.page.totalElements", is(10)));
+    }
+
+    @Test
+    public void readArticlesDefaultSortUsesIdAsTiebreaker() throws Exception {
+        long firstId = createArticle(ArticleDto.builder()
+                .title("Repeated title")
+                .summary("First article")
+                .text("First text")
+                .author("Author")
+                .build());
+        long secondId = createArticle(ArticleDto.builder()
+                .title("Repeated title")
+                .summary("Second article")
+                .text("Second text")
+                .author("Author")
+                .build());
+
+        String body = mockMvc.perform(get(ApiPaths.ARTICLES)
+                .param("size", "50")
+                .contentType(APPLICATION_JSON))
+            .andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+
+        List<Long> ids = new ArrayList<>();
+        for (JsonNode node : objectMapper.readTree(body).get("content")) {
+            if ("Repeated title".equals(node.get("title").asText())) {
+                ids.add(node.get("id").asLong());
+            }
+        }
+        assertThat(ids).containsExactly(firstId, secondId);
     }
 
     @Test
@@ -550,6 +582,15 @@ class ArticleControllerTest {
 
     private String json(Object o) throws IOException {
         return objectMapper.writeValueAsString(o);
+    }
+
+    private long createArticle(ArticleDto articleDto) throws Exception {
+        String body = mockMvc.perform(post(ApiPaths.ARTICLES)
+                .contentType(APPLICATION_JSON)
+                .content(json(articleDto)))
+            .andExpect(status().isCreated())
+            .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        return objectMapper.readTree(body).get("id").asLong();
     }
 
     private String createStringWithLength(int length) {

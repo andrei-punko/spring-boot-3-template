@@ -183,7 +183,7 @@ public class ArticleController {
     public PagedModel<ArticleDto> readArticlesPaged(
             @Valid @ParameterObject PaginationParams pagination,
             @Parameter(hidden = true)
-            @SortDefault(sort = "title") Sort sort
+            @SortDefault(sort = {"title", "id"}) Sort sort
     ) {
         Pageable pageable = PageRequest.of(pagination.getPage(), pagination.getSize(), sort);
         Page<ArticleDto> page = articleService.getAll(pageable);
