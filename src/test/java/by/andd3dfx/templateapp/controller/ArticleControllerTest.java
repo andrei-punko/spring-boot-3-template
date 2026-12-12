@@ -299,6 +299,16 @@ class ArticleControllerTest {
     }
 
     @Test
+    public void readArticlesRejectsUnknownSortProperty() throws Exception {
+        mockMvc.perform(get(ApiPaths.ARTICLES)
+            .param("sort", "noSuchField,asc")
+            .contentType(APPLICATION_JSON))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code", is("BAD_REQUEST")))
+            .andExpect(jsonPath("$.message", containsString("noSuchField")));
+    }
+
+    @Test
     public void updateArticleTitle() throws Exception {
         ArticleUpdateDto articleUpdateDto = ArticleUpdateDto.builder()
                 .title("Some tittle value")

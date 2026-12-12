@@ -5,6 +5,7 @@ import by.andd3dfx.templateapp.error.dto.ValidationFieldError;
 import by.andd3dfx.templateapp.error.exception.NotFoundException;
 import by.andd3dfx.templateapp.error.exception.UnauthorizedException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -52,6 +53,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler({IllegalArgumentException.class, IllegalStateException.class})
     public ResponseEntity<ExceptionResponse> handleIllegalExceptions(RuntimeException ex) {
         return buildResponseEntity(ex, HttpStatus.CONFLICT);
+    }
+
+    /**
+     * 400.
+     * Thrown when a client passes an unknown sort property (for example, `sort=unknownField,asc`).
+     */
+    @ExceptionHandler(PropertyReferenceException.class)
+    public ResponseEntity<ExceptionResponse> handlePropertyReferenceException(PropertyReferenceException ex) {
+        return buildResponseEntity(ex, HttpStatus.BAD_REQUEST);
     }
 
     @Override
@@ -103,7 +113,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private ResponseEntity<ExceptionResponse> buildResponseEntity(Exception ex, HttpStatus httpStatus) {
         var body = new ExceptionResponse(ex.getMessage(), httpStatus.name(), LocalDateTime.now(), null);
-        if (httpStatus == HttpStatus.UNAUTHORIZED || httpStatus == HttpStatus.NOT_FOUND) {
+        if (httpStatus.is4xxClientError()) {
             log.warn("Client error: {}", body);
         } else {
             log.error("Error happens: {}", body, ex);
