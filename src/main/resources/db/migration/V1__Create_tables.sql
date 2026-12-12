@@ -1,6 +1,6 @@
 
 create table ARTICLES (
-    ID int not null,
+    ID bigint not null,
     TITLE varchar(100) not null,
     SUMMARY varchar(255),
     TS timestamp,
