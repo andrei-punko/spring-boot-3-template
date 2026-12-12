@@ -37,9 +37,9 @@ class ArticleRepositoryTest {
     @BeforeEach
     public void setup() {
         repository.deleteAll();
-        entity = buildArticle("Ivan", "HD");
-        entity2 = buildArticle("Vasily", "HD");
-        entity3 = buildArticle("Ivan", "4K");
+        entity = buildArticle("Alpha", "HD");
+        entity2 = buildArticle("Zulu", "HD");
+        entity3 = buildArticle("Alpha", "4K");
         repository.saveAll(Arrays.asList(entity, entity2, entity3));
     }
 

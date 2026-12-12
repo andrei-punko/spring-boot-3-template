@@ -6,7 +6,6 @@ import by.andd3dfx.templateapp.error.exception.ArticleNotFoundException;
 import by.andd3dfx.templateapp.mapper.ArticleMapper;
 import by.andd3dfx.templateapp.persistence.dao.ArticleRepository;
 import by.andd3dfx.templateapp.persistence.entity.Article;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -18,9 +17,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
-import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -29,7 +25,6 @@ import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -42,20 +37,8 @@ class ArticleServiceTest {
     @Mock
     private ArticleMapper articleMapperMock;
 
-    @Mock
-    private Clock clockMock;
-    private Clock fixedClock;
-
     @InjectMocks
     private ArticleService articleService;
-
-    @BeforeEach
-    public void before() {
-        fixedClock = Clock.fixed(Instant.parse("2014-12-22T10:15:30.00Z"), ZoneId.systemDefault());
-        // Allow unnecessary stubbing:
-        lenient().doReturn(fixedClock.instant()).when(clockMock).instant();
-        lenient().doReturn(fixedClock.getZone()).when(clockMock).getZone();
-    }
 
     @Test
     void create() {

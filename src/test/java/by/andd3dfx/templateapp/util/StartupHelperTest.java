@@ -3,6 +3,7 @@ package by.andd3dfx.templateapp.util;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.LoggerContext;
 import ch.qos.logback.classic.spi.ILoggingEvent;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
@@ -15,14 +16,21 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class StartupHelperTest {
 
     private MemoryAppender memoryAppender;
+    private Logger logger;
 
     @BeforeEach
-    public void clearLoggingStatements() {
+    public void attachAppender() {
         memoryAppender = new MemoryAppender();
         memoryAppender.setContext((LoggerContext) LoggerFactory.getILoggerFactory());
-        Logger logger = (Logger) LoggerFactory.getLogger(StartupHelper.class.getCanonicalName());
+        logger = (Logger) LoggerFactory.getLogger(StartupHelper.class);
         logger.addAppender(memoryAppender);
         memoryAppender.start();
+    }
+
+    @AfterEach
+    public void detachAppender() {
+        logger.detachAppender(memoryAppender);
+        memoryAppender.stop();
     }
 
     @Test
@@ -32,7 +40,7 @@ class StartupHelperTest {
         StartupHelper.logApplicationStartup(env);
 
         List<ILoggingEvent> loggedEvents = memoryAppender.getLoggedEvents();
-        assertEquals(loggedEvents.size(), 1);
+        assertEquals(1, loggedEvents.size());
         assertEquals(loggedEvents.get(0).getMessage(), "\n"
                 + "----------------------------------------------------------\n"
                 + "\tApplication '{}' is running! Access URLs:\n"
