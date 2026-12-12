@@ -8,6 +8,11 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import jakarta.validation.ConstraintValidatorContext;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.ValidatorFactory;
+
+import java.util.Set;
 
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -74,5 +79,17 @@ class OnlyOneFieldModifiedValidatorTest {
                 .build();
 
         assertThat(onlyOneFieldModifiedValidator.isValid(articleUpdateDto, contextMock), is(false));
+    }
+
+    @Test
+    void violationMessageIsHumanReadable() {
+        try (ValidatorFactory factory = Validation.buildDefaultValidatorFactory()) {
+            Set<ConstraintViolation<ArticleUpdateDto>> violations =
+                    factory.getValidator().validate(new ArticleUpdateDto());
+
+            assertThat(violations.size(), is(1));
+            assertThat(violations.iterator().next().getMessage(),
+                    is("Only one field should be modified at once"));
+        }
     }
 }

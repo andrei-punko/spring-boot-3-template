@@ -12,7 +12,7 @@ import java.lang.annotation.Target;
 @Constraint(validatedBy = OnlyOneFieldModifiedValidator.class)
 public @interface OnlyOneFieldModified {
 
-    String message() default "{Only one field should be modified at once}";
+    String message() default "Only one field should be modified at once";
 
     Class<?>[] groups() default {};
 
