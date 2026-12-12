@@ -17,6 +17,4 @@ public @interface OnlyOneFieldModified {
     Class<?>[] groups() default {};
 
     Class<? extends Payload>[] payload() default {};
-
-    String[] fields() default {};
 }

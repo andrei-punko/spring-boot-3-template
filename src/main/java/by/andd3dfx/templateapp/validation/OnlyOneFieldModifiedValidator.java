@@ -4,27 +4,28 @@ import by.andd3dfx.templateapp.dto.ArticleUpdateDto;
 
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
-import java.lang.reflect.Field;
 
-import lombok.extern.slf4j.Slf4j;
-
-@Slf4j
+/**
+ * Counts non-null patch fields explicitly. Reflection would also see static/synthetic fields
+ * added by instrumentation (for example, JaCoCo's {@code $jacocoData}), which breaks the count.
+ */
 public class OnlyOneFieldModifiedValidator implements ConstraintValidator<OnlyOneFieldModified, ArticleUpdateDto> {
 
     @Override
     public boolean isValid(ArticleUpdateDto articleUpdateDto, ConstraintValidatorContext context) {
+        if (articleUpdateDto == null) {
+            return true;
+        }
+
         int count = 0;
-        for (Field field : ArticleUpdateDto.class.getDeclaredFields()) {
-            try {
-                field.setAccessible(true);
-                final Object o = field.get(articleUpdateDto);
-                if (o != null) {
-                    count++;
-                }
-            } catch (IllegalAccessException e) {
-                log.warn("Cannot read field {} for validation", field.getName(), e);
-                return false;
-            }
+        if (articleUpdateDto.getTitle() != null) {
+            count++;
+        }
+        if (articleUpdateDto.getSummary() != null) {
+            count++;
+        }
+        if (articleUpdateDto.getText() != null) {
+            count++;
         }
         return count == 1;
     }

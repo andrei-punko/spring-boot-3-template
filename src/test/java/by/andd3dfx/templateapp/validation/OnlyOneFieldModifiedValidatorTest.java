@@ -82,6 +82,11 @@ class OnlyOneFieldModifiedValidatorTest {
     }
 
     @Test
+    void isValidForNullDto() {
+        assertThat(onlyOneFieldModifiedValidator.isValid(null, contextMock), is(true));
+    }
+
+    @Test
     void violationMessageIsHumanReadable() {
         try (ValidatorFactory factory = Validation.buildDefaultValidatorFactory()) {
             Set<ConstraintViolation<ArticleUpdateDto>> violations =
