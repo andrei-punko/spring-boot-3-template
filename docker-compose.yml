@@ -3,7 +3,7 @@ services:
     image: postgres:16-alpine
     restart: always
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-templatedb}
       POSTGRES_USER: ${POSTGRES_USER:-template-app-user}
@@ -23,7 +23,7 @@ services:
     build: ./
     restart: always
     ports:
-      - "9080:9080"
+      - "${APP_PORT:-9080}:9080"
     volumes:
       - app_logs:/var/log/spring-boot-3-template
     depends_on:
