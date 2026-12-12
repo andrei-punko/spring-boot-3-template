@@ -23,6 +23,12 @@ public class RequestResponseLoggingFilter extends OncePerRequestFilter {
 
     private static final int MAX_PAYLOAD_LENGTH = 5120;
 
+    private final boolean includeResponseBody;
+
+    public RequestResponseLoggingFilter(boolean includeResponseBody) {
+        this.includeResponseBody = includeResponseBody;
+    }
+
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
@@ -50,7 +56,7 @@ public class RequestResponseLoggingFilter extends OncePerRequestFilter {
         msg.setHttpMethod(request.getMethod());
         msg.setPath(request.getRequestURI());
         msg.setClientIp(request.getRemoteAddr());
-        msg.setResponse(getResponsePayload(response));
+        msg.setResponse(includeResponseBody ? getResponsePayload(response) : "[hidden]");
         log.info(String.valueOf(msg));
     }
 

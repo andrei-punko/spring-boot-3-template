@@ -22,10 +22,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class RequestResponseLoggingFilterTest {
 
-    private final RequestResponseLoggingFilter filter = new RequestResponseLoggingFilter();
-
     @Test
     void responseBodyIsCopiedToClientUsingUtf8() throws Exception {
+        var filter = new RequestResponseLoggingFilter(true);
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/ping");
         MockHttpServletResponse response = new MockHttpServletResponse();
         MockFilterChain chain = new MockFilterChain(new HttpServlet() {
@@ -50,6 +49,7 @@ class RequestResponseLoggingFilterTest {
 
     @Test
     void logLineUsesUnknownPlaceholderWhenResponseBodyIsEmpty() throws Exception {
+        var filter = new RequestResponseLoggingFilter(true);
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/no-body");
         MockHttpServletResponse response = new MockHttpServletResponse();
         MockFilterChain chain = new MockFilterChain(new HttpServlet() {
@@ -74,7 +74,35 @@ class RequestResponseLoggingFilterTest {
     }
 
     @Test
+    void responseBodyIsHiddenWhenDisabled() throws Exception {
+        var filter = new RequestResponseLoggingFilter(false);
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/private");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        MockFilterChain chain = new MockFilterChain(new HttpServlet() {
+            @Override
+            protected void service(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+                resp.setStatus(200);
+                resp.getOutputStream().write("{\"secret\":\"value\"}".getBytes(StandardCharsets.UTF_8));
+            }
+        });
+
+        MemoryAppender memoryAppender = attachAppender();
+        try {
+            filter.doFilter(request, response, chain);
+
+            assertThat(response.getContentAsString(StandardCharsets.UTF_8)).contains("secret");
+            assertThat(memoryAppender.getLoggedEvents())
+                    .anySatisfy(e -> assertThat(e.getFormattedMessage())
+                            .contains("response='[hidden]'")
+                            .doesNotContain("secret"));
+        } finally {
+            detachAppender(memoryAppender);
+        }
+    }
+
+    @Test
     void logsServerErrorWhenFilterChainThrows() {
+        var filter = new RequestResponseLoggingFilter(false);
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/boom");
         MockHttpServletResponse response = new MockHttpServletResponse();
         FilterChain chain = (req, resp) -> {
