@@ -18,10 +18,11 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Slice;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PagedModel;
 import org.springframework.data.web.SortDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -157,7 +158,7 @@ public class ArticleController {
     }
 
     @Operation(
-            summary = "List articles (paged slice)",
+            summary = "List articles (paged)",
             description = """
                     Query: `page` (0-based), `size` (1–100, default 50), `sort` (see parameter below). Default sort is `title` ascending when `sort` is omitted.
                     """,
@@ -171,7 +172,7 @@ public class ArticleController {
             responses = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = "Slice of articles (Spring Data `Slice` of `ArticleDto`; inferred from return type)"),
+                            description = "Page of articles (`content` plus `page` metadata; inferred from return type)"),
                     @ApiResponse(
                             responseCode = "400",
                             description = "Invalid pagination parameters",
@@ -179,12 +180,13 @@ public class ArticleController {
             }
     )
     @GetMapping
-    public Slice<ArticleDto> readArticlesPaged(
+    public PagedModel<ArticleDto> readArticlesPaged(
             @Valid @ParameterObject PaginationParams pagination,
             @Parameter(hidden = true)
             @SortDefault(sort = "title") Sort sort
     ) {
         Pageable pageable = PageRequest.of(pagination.getPage(), pagination.getSize(), sort);
-        return articleService.getAll(pageable);
+        Page<ArticleDto> page = articleService.getAll(pageable);
+        return new PagedModel<>(page);
     }
 }

@@ -257,10 +257,10 @@ class ArticleControllerTest {
         )
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.content", hasSize(10)))
-            .andExpect(jsonPath("$.number", is(0)))
-            .andExpect(jsonPath("$.size", is(50)))
-            .andExpect(jsonPath("$.totalPages", is(1)))
-            .andExpect(jsonPath("$.totalElements", is(10)));
+            .andExpect(jsonPath("$.page.number", is(0)))
+            .andExpect(jsonPath("$.page.size", is(50)))
+            .andExpect(jsonPath("$.page.totalPages", is(1)))
+            .andExpect(jsonPath("$.page.totalElements", is(10)));
     }
 
     @Test
@@ -271,10 +271,10 @@ class ArticleControllerTest {
         )
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.content", hasSize(5)))
-            .andExpect(jsonPath("$.number", is(0)))
-            .andExpect(jsonPath("$.size", is(5)))
-            .andExpect(jsonPath("$.totalPages", is(2)))
-            .andExpect(jsonPath("$.totalElements", is(10)));
+            .andExpect(jsonPath("$.page.number", is(0)))
+            .andExpect(jsonPath("$.page.size", is(5)))
+            .andExpect(jsonPath("$.page.totalPages", is(2)))
+            .andExpect(jsonPath("$.page.totalElements", is(10)));
     }
 
     @Test
@@ -433,14 +433,14 @@ class ArticleControllerTest {
     }
 
     @Test
-    public void readArticlesFarFuturePageReturnsEmptySlice() throws Exception {
+    public void readArticlesFarFuturePageReturnsEmptyPage() throws Exception {
         mockMvc.perform(get(ApiPaths.ARTICLES)
                 .param("page", "99")
                 .param("size", "10")
                 .contentType(APPLICATION_JSON))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.content", hasSize(0)))
-            .andExpect(jsonPath("$.empty", is(true)));
+            .andExpect(jsonPath("$.page.totalElements", is(10)));
     }
 
     @Test

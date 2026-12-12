@@ -12,10 +12,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Slice;
 import org.springframework.data.domain.Sort;
 
 import java.time.Clock;
@@ -180,13 +180,13 @@ class ArticleServiceTest {
         final Pageable pageRequest = PageRequest.of(pageNo, pageSize, Sort.by(sortBy));
 
         final List<Article> articles = Arrays.asList(new Article());
-        final Slice<Article> pagedResult = new PageImpl<>(articles, pageRequest, articles.size());
+        final Page<Article> pagedResult = new PageImpl<>(articles, pageRequest, articles.size());
         final List<ArticleDto> articleDtoList = Arrays.asList(new ArticleDto());
 
         doReturn(pagedResult).when(articleRepositoryMock).findAll(pageRequest);
         doReturn(articleDtoList.get(0)).when(articleMapperMock).toArticleDto(articles.get(0));
 
-        Slice<ArticleDto> result = articleService.getAll(pageRequest);
+        Page<ArticleDto> result = articleService.getAll(pageRequest);
 
         verify(articleRepositoryMock).findAll(pageRequest);
         verify(articleMapperMock).toArticleDto(articles.get(0));
