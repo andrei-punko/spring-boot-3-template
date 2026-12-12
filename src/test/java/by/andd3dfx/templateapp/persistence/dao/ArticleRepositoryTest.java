@@ -12,7 +12,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 
-import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 
@@ -38,9 +37,9 @@ class ArticleRepositoryTest {
     @BeforeEach
     public void setup() {
         repository.deleteAll();
-        entity = buildArticle("Ivan", "HD", LocalDateTime.parse("2010-12-03T10:15:30"));
-        entity2 = buildArticle("Vasily", "HD", LocalDateTime.parse("2011-12-03T10:15:30"));
-        entity3 = buildArticle("Ivan", "4K", LocalDateTime.parse("2012-12-03T10:15:30"));
+        entity = buildArticle("Ivan", "HD");
+        entity2 = buildArticle("Vasily", "HD");
+        entity3 = buildArticle("Ivan", "4K");
         repository.saveAll(Arrays.asList(entity, entity2, entity3));
     }
 
@@ -67,12 +66,11 @@ class ArticleRepositoryTest {
         assertThat(articles.get(1), is(entity));
     }
 
-    private static Article buildArticle(String title, String summary, LocalDateTime timestamp) {
+    private static Article buildArticle(String title, String summary) {
         Article article = new Article();
         article.setTitle(title);
         article.setSummary(summary);
         article.setText("any text");
-        article.setTimestamp(timestamp);
         article.setAuthor("Some author");
         return article;
     }

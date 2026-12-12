@@ -10,6 +10,7 @@ import org.mapstruct.ReportingPolicy;
 
 @Mapper(componentModel = "spring",
         nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE,
+        // The partial PATCH mapping intentionally leaves the other target properties untouched.
         unmappedTargetPolicy = ReportingPolicy.IGNORE
 )
 public interface ArticleMapper {

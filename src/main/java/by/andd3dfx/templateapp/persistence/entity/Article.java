@@ -39,9 +39,6 @@ public class Article {
     @Column
     private String text;
 
-    @Column(name = "ts")
-    private LocalDateTime timestamp;
-
     @Column
     private String author;
 
