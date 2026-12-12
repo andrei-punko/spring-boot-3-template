@@ -9,7 +9,6 @@ public class LogMessage {
     private String httpMethod;
     private String path;
     private String clientIp;
-    private String javaMethod;
     private String response;
 
     @Override
@@ -18,7 +17,6 @@ public class LogMessage {
                 httpMethod + " " +
                 "'" + path + '\'' +
                 ", clientIp='" + clientIp + '\'' +
-                //", javaMethod='" + javaMethod + '\'' +
                 ", response='" + response + '\'';
     }
 }
