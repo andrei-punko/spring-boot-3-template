@@ -1,112 +1,113 @@
 # Template for Spring Boot 3 application
 
-![Java CI with Maven](https://github.com/andrei-punko/spring-boot-3-template/workflows/Java%20CI%20with%20Maven/badge.svg)
+[![Java CI with Maven](https://github.com/andrei-punko/spring-boot-3-template/actions/workflows/maven.yml/badge.svg?branch=master)](https://github.com/andrei-punko/spring-boot-3-template/actions/workflows/maven.yml)
 [![Coverage](.github/badges/jacoco.svg)](https://github.com/andrei-punko/spring-boot-3-template/actions/workflows/maven.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Includes web-server on port **9080** with REST API under **`/api/v1`** (articles CRUD and paged list). OpenAPI/Swagger describes request/response examples and error shapes.
+A Spring Boot 3 template with a REST API on port **9080** under **`/api/v1`**
+(articles CRUD and paged list). OpenAPI/Swagger documents the request/response examples and
+error shapes.
 
-## Prerequisites:
+## Prerequisites
 
-- Maven 3
 - JDK 21
-- Docker
+- Docker (Docker Compose)
+- Maven 3 — optional, the Maven wrapper (`mvnw`) is included
 
-## How to build:
+## Build
 
-    mvn clean install
+    ./mvnw clean package
 
-#### Build Docker image with application inside:
+On Windows CMD use `mvnw.cmd clean package`.
+
+Build the Docker image (after the JAR is built):
 
     docker build ./ -t backend-template-app
 
-## Start application using a starting script:
+## Run locally (H2)
 
-Use [run.bat](./run.bat) script
+The `dev` profile uses an in-memory H2 database; Flyway migrations run on startup.
 
-## Start application (with in-memory DB H2) by running executable jar:
+    ./mvnw spring-boot:run -Dspring-boot.run.arguments=--spring.profiles.active=dev
 
-    java -jar target/spring-boot-3-template-0.0.1-SNAPSHOT.jar \
-     --spring.datasource.url=jdbc:h2:mem:testdb \
-     --spring.datasource.username=sa \
-     --spring.datasource.password=password \
-     --spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect \
-     --spring.datasource.driver-class-name=org.h2.Driver
+The same with the packaged JAR:
 
-## Same thing but using Spring profile to determine properties:
+    java -jar target/spring-boot-3-template-0.0.1-SNAPSHOT.jar --spring.profiles.active=dev
 
-    java -jar target/spring-boot-3-template-0.0.1-SNAPSHOT.jar \
-     --spring.profiles.active=dev
+Helper scripts:
 
-## Start application (with in-memory DB H2) using Maven:
+- `run.bat` — Windows, H2
+- `start-app-as-daemon.sh` — Linux/macOS, background process, dev profile, logs in `logs/application.log`
+- `run-in-docker.bat` — Docker Compose up
+- `run-func-tests.bat` — functional tests (the application must already be running)
 
-    mvn spring-boot:run -Dspring-boot.run.arguments="\
-    --spring.datasource.url=jdbc:h2:mem:testdb \
-    --spring.datasource.username=sa \
-    --spring.datasource.password=password \
-    --spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect \
-    --spring.datasource.driver-class-name=org.h2.Driver"
+## Run with PostgreSQL and Docker Compose
 
-## Same thing but using Spring profile to determine properties:
-
-    mvn spring-boot:run -Dspring-boot.run.arguments=--spring.profiles.active=dev
-
-## Start Docker containers (application & Postgres DB) using existing images:
+Start Postgres and the application:
 
     docker compose up
 
-## Build images, force recreate and start Docker containers (application & Postgres DB):
+Rebuild the image, recreate the containers and start:
 
     docker compose up --build --force-recreate
 
-## Stop and delete containers:
+Stop the containers (add `-v` to delete the database volume):
 
     docker compose down
 
-## Run functional tests:
+Host ports default to `9080` (application) and `5432` (Postgres); override them with
+`APP_PORT` and `POSTGRES_PORT`. See `.env.example`.
 
-Start the application first (for example with `docker compose up` or the `dev` profile), then:
+## Functional tests
+
+Start the application first (for example with `docker compose up` or the `dev` profile),
+then:
 
     cd func-test
     ./gradlew test        # Linux/macOS
     gradlew.bat test      # Windows
 
-The service URL defaults to `http://localhost:9080`; override it with the `SERVICE_URL` environment variable.
-Reports are written to `func-test/build/reports/tests/test/index.html`.
+The service URL defaults to `http://localhost:9080`; override it with the `SERVICE_URL`
+environment variable. Reports are written to
+`func-test/build/reports/tests/test/index.html`.
 
-## Link for quick check:
+## Quick links
 
-- Articles: http://localhost:9080/api/v1/articles  
-- Swagger UI: http://localhost:9080/swagger-ui.html  
-- OpenAPI JSON: http://localhost:9080/v3/api-docs  
+- Articles: http://localhost:9080/api/v1/articles
+- Swagger UI: http://localhost:9080/swagger-ui.html
+- OpenAPI JSON: http://localhost:9080/v3/api-docs
 
-## Useful CURL commands
+## Useful curl commands
 
-### New article addition:
+### Create an article
 
 ```bash
-curl -i -H "Accept: application/json" -H "Content-Type: application/json" -d '{ "title": "Some tittle", "text": "Some text", "author": "Pushkin" }' -X POST http://localhost:9080/api/v1/articles
+curl -i -H "Accept: application/json" -H "Content-Type: application/json" \
+  -d '{ "title": "Some title", "text": "Some text", "author": "Pushkin" }' \
+  -X POST http://localhost:9080/api/v1/articles
 ```
 
-### Get existing article:
+### Get an article
 
 ```bash
 curl -i http://localhost:9080/api/v1/articles/1
 ```
 
-### Update existing article:
+### Update an article
 
 ```bash
-curl -i -H "Accept: application/json" -H "Content-Type: application/json" -d '{ "title": "Another tittle" }' -X PATCH http://localhost:9080/api/v1/articles/2
+curl -i -H "Accept: application/json" -H "Content-Type: application/json" \
+  -d '{ "title": "Another title" }' \
+  -X PATCH http://localhost:9080/api/v1/articles/2
 ```
 
-### Get a list of articles with pagination support:
+### List articles with pagination
 
 ```bash
 curl -i 'http://localhost:9080/api/v1/articles?size=2&page=4&sort=author,DESC'
 ```
 
-### Deletion of article:
+### Delete an article
 
 ```bash
 curl -i -X DELETE http://localhost:9080/api/v1/articles/1
@@ -119,19 +120,29 @@ curl -i -X DELETE http://localhost:9080/api/v1/articles/1
 | `DB_URL` | JDBC URL (required when using Postgres) |
 | `DB_USER` | Database user |
 | `DB_PASSWORD` | Database password |
+| `APP_PORT` | Host port for the application in Docker Compose (default `9080`) |
+| `POSTGRES_PORT` | Host port for Postgres in Docker Compose (default `5432`) |
+| `SERVICE_URL` | Base URL used by the functional tests (default `http://localhost:9080`) |
 | `logging.file.path` | Log directory (default `logs`; see `logback-spring.xml`) |
 
-Spring profile **`dev`** selects in-memory **H2** (`application-dev.properties`). Default `application.properties` expects Postgres-related variables.
+Spring profile **`dev`** selects in-memory **H2** (`application-dev.properties`). The default
+`application.properties` expects the Postgres-related variables from the table above.
 
 ## Deployment
 
-1. **Runnable JAR:** `mvn clean package`, then run `java -jar target/spring-boot-3-template-0.0.1-SNAPSHOT.jar` with the right profile and `DB_*` (or `--spring.profiles.active=dev` for H2).
-2. **Docker image:** `docker build ./ -t backend-template-app` (the build expects `target/*.jar` to exist—run `mvn package` first).
-3. **Docker Compose:** `docker compose up --build` brings up Postgres and the service with healthchecks and optional `.env`.
+1. **Runnable JAR:** `./mvnw clean package`, then run
+   `java -jar target/spring-boot-3-template-0.0.1-SNAPSHOT.jar` with the right profile and
+   `DB_*` variables (or `--spring.profiles.active=dev` for H2).
+2. **Docker image:** `docker build ./ -t backend-template-app` (build the JAR first).
+3. **Docker Compose:** `docker compose up --build` starts Postgres and the service with
+   healthchecks and optional `.env`.
 
 ## Security (production)
 
-REST APIs ship **without Spring Security**—suitable for local development only. Before a public deployment, add authentication (e.g. Spring Security or an API gateway), keep secrets in environment variables (see `.env.example` for Compose), and restrict Actuator in production (`RECOMMENDATIONS.md`).
+REST APIs ship **without Spring Security** — suitable for local development only. Before a
+public deployment, add authentication (e.g. Spring Security or an API gateway), keep secrets in
+environment variables (see `.env.example` for Compose), and restrict Actuator in production
+(`RECOMMENDATIONS.md`).
 
 ## Video with project description
 
@@ -139,4 +150,5 @@ REST APIs ship **without Spring Security**—suitable for local development only
 
 ## Related project
 
-The same project but with usage of Spring Boot 2 available [here](https://github.com/andrei-punko/spring-boot-2-template)
+The same project but with usage of Spring Boot 2 available
+[here](https://github.com/andrei-punko/spring-boot-2-template)
