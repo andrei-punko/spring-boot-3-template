@@ -27,6 +27,9 @@ jobs:
       - name: Build with Maven wrapper
         run: ./mvnw -B package --file pom.xml
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
       - name: Run functional tests
         run: |
           java -jar target/spring-boot-3-template-0.0.1-SNAPSHOT.jar --spring.profiles.active=dev > target/app.log 2>&1 &
