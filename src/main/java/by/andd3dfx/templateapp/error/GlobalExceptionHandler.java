@@ -6,6 +6,7 @@ import by.andd3dfx.templateapp.error.exception.ConflictException;
 import by.andd3dfx.templateapp.error.exception.NotFoundException;
 import by.andd3dfx.templateapp.error.exception.UnauthorizedException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -54,6 +55,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<ExceptionResponse> handleConflictException(ConflictException ex) {
         return buildResponseEntity(ex, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<ExceptionResponse> handleOptimisticLockingFailureException(
+            OptimisticLockingFailureException ex) {
+        var body = new ExceptionResponse("Concurrent modification detected, please retry",
+                HttpStatus.CONFLICT.name(), LocalDateTime.now(), null);
+        log.warn("Client error: {}", body);
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
     }
 
     /**

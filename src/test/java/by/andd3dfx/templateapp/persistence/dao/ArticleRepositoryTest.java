@@ -59,6 +59,17 @@ class ArticleRepositoryTest {
     }
 
     @Test
+    public void updateIncrementsVersion() {
+        var article = repository.findById(entity.getId()).orElseThrow();
+        var versionBefore = article.getVersion();
+
+        article.setTitle("Updated title");
+        repository.saveAndFlush(article);
+
+        assertThat(article.getVersion(), is(versionBefore + 1));
+    }
+
+    @Test
     public void findAll_withPageNSizeNSorting() {
         var result = repository.findAll(PageRequest.of(0, 2, Sort.by("title", "summary")));
 

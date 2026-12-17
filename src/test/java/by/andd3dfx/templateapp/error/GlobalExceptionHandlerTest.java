@@ -4,9 +4,11 @@ import by.andd3dfx.templateapp.error.dto.ExceptionResponse;
 import by.andd3dfx.templateapp.error.exception.ConflictException;
 import by.andd3dfx.templateapp.error.exception.NotFoundException;
 import by.andd3dfx.templateapp.error.exception.UnauthorizedException;
+import by.andd3dfx.templateapp.persistence.entity.Article;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -51,6 +53,18 @@ class GlobalExceptionHandlerTest {
         ExceptionResponse body = result.getBody();
         assertThat(body).isNotNull();
         assertThat(body.getMessage()).isEqualTo("conflict");
+        assertThat(body.getCode()).isEqualTo("CONFLICT");
+        assertThat(body.getTimestamp()).isNotNull();
+    }
+
+    @Test
+    void handleOptimisticLockingFailureException() {
+        var result = handler.handleOptimisticLockingFailureException(
+                new ObjectOptimisticLockingFailureException(Article.class, 1L));
+        assertThat(result.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        ExceptionResponse body = result.getBody();
+        assertThat(body).isNotNull();
+        assertThat(body.getMessage()).isEqualTo("Concurrent modification detected, please retry");
         assertThat(body.getCode()).isEqualTo("CONFLICT");
         assertThat(body.getTimestamp()).isNotNull();
     }
