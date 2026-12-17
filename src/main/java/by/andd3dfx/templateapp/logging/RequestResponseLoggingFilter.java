@@ -32,23 +32,26 @@ public class RequestResponseLoggingFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
-        ContentCachingResponseWrapper responseWrapper = response instanceof ContentCachingResponseWrapper wrapper
-                ? wrapper
-                : new ContentCachingResponseWrapper(response);
+        HttpServletResponse responseToUse = includeResponseBody
+                && !(response instanceof ContentCachingResponseWrapper)
+                ? new ContentCachingResponseWrapper(response)
+                : response;
 
         boolean failed = false;
         try {
-            filterChain.doFilter(request, responseWrapper);
+            filterChain.doFilter(request, responseToUse);
         } catch (IOException | ServletException | RuntimeException | Error ex) {
             failed = true;
             throw ex;
         } finally {
-            log(request, responseWrapper, failed);
-            responseWrapper.copyBodyToResponse();
+            log(request, responseToUse, failed);
+            if (includeResponseBody && responseToUse instanceof ContentCachingResponseWrapper wrapper) {
+                wrapper.copyBodyToResponse();
+            }
         }
     }
 
-    private void log(HttpServletRequest request, ContentCachingResponseWrapper response, boolean failed) {
+    private void log(HttpServletRequest request, HttpServletResponse response, boolean failed) {
         var msg = new LogMessage();
         msg.setHttpStatus(failed && response.getStatus() < 400
                 ? HttpServletResponse.SC_INTERNAL_SERVER_ERROR
@@ -56,7 +59,9 @@ public class RequestResponseLoggingFilter extends OncePerRequestFilter {
         msg.setHttpMethod(request.getMethod());
         msg.setPath(request.getRequestURI());
         msg.setClientIp(request.getRemoteAddr());
-        msg.setResponse(includeResponseBody ? getResponsePayload(response) : "[hidden]");
+        msg.setResponse(includeResponseBody && response instanceof ContentCachingResponseWrapper wrapper
+                ? getResponsePayload(wrapper)
+                : "[hidden]");
         log.info(String.valueOf(msg));
     }
 

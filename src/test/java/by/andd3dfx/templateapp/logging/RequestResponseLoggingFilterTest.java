@@ -16,6 +16,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -78,18 +79,19 @@ class RequestResponseLoggingFilterTest {
         var filter = new RequestResponseLoggingFilter(false);
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/private");
         MockHttpServletResponse response = new MockHttpServletResponse();
-        MockFilterChain chain = new MockFilterChain(new HttpServlet() {
-            @Override
-            protected void service(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-                resp.setStatus(200);
-                resp.getOutputStream().write("{\"secret\":\"value\"}".getBytes(StandardCharsets.UTF_8));
-            }
-        });
+        AtomicReference<HttpServletResponse> responsePassedToChain = new AtomicReference<>();
+        FilterChain chain = (req, resp) -> {
+            HttpServletResponse httpResponse = (HttpServletResponse) resp;
+            responsePassedToChain.set(httpResponse);
+            httpResponse.setStatus(200);
+            httpResponse.getOutputStream().write("{\"secret\":\"value\"}".getBytes(StandardCharsets.UTF_8));
+        };
 
         MemoryAppender memoryAppender = attachAppender();
         try {
             filter.doFilter(request, response, chain);
 
+            assertThat(responsePassedToChain.get()).isSameAs(response);
             assertThat(response.getContentAsString(StandardCharsets.UTF_8)).contains("secret");
             assertThat(memoryAppender.getLoggedEvents())
                     .anySatisfy(e -> assertThat(e.getFormattedMessage())
