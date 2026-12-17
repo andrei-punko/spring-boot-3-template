@@ -104,13 +104,16 @@ class SomeSpec extends Specification {
         def newTitle = generateRandomString(10)
         def response = ServiceClient.patch('/api/v1/articles/' + id, [title: newTitle])
 
-        then: 'got 200 status'
+        then: 'got 200 status with refreshed dateUpdated'
         assert response.status == 200
+        assert response.json.title == newTitle
+        assert response.json.dateUpdated != null
 
-        and: 'read back shows new title'
+        and: 'read back shows new title and the same dateUpdated as the PATCH response'
         def getResponse = ServiceClient.get('/api/v1/articles/' + id)
         assert getResponse.status == 200
         assert getResponse.json.title == newTitle
+        assert getResponse.json.dateUpdated == response.json.dateUpdated
 
         cleanup:
         if (id != null) {

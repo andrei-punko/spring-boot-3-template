@@ -102,14 +102,14 @@ class ArticleServiceTest {
                 .build();
 
         when(articleRepositoryMock.findById(ARTICLE_ID)).thenReturn(optionalArticle);
-        when(articleRepositoryMock.save(article)).thenReturn(savedArticle);
+        when(articleRepositoryMock.saveAndFlush(article)).thenReturn(savedArticle);
         when(articleMapperMock.toArticleDto(savedArticle)).thenReturn(updatedArticleDto);
 
         articleService.update(ARTICLE_ID, articleUpdateDto);
 
         verify(articleRepositoryMock).findById(ARTICLE_ID);
         verify(articleMapperMock).toArticle(articleUpdateDto, article);
-        verify(articleRepositoryMock).save(article);
+        verify(articleRepositoryMock).saveAndFlush(article);
         verify(articleMapperMock).toArticleDto(savedArticle);
     }
 

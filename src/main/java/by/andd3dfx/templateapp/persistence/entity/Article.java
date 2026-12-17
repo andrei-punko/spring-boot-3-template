@@ -1,6 +1,7 @@
 package by.andd3dfx.templateapp.persistence.entity;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -51,7 +52,8 @@ public class Article {
     @PrePersist
     @PreUpdate
     public void prePersistOrUpdate() {
-        dateUpdated = LocalDateTime.now();
+        // Match DB timestamp precision (microseconds) so responses equal subsequent reads.
+        dateUpdated = LocalDateTime.now().truncatedTo(ChronoUnit.MICROS);
         if (dateCreated == null) {
             dateCreated = dateUpdated;
         }

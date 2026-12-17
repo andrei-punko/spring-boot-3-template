@@ -358,6 +358,31 @@ class ArticleControllerTest {
     }
 
     @Test
+    public void updateArticleReturnsRefreshedDateUpdated() throws Exception {
+        long id = createArticle(ArticleDto.builder()
+                .title("Title before update")
+                .summary("Some summary")
+                .text("Some text")
+                .author("Some author")
+                .build());
+
+        String patchBody = mockMvc.perform(patch(ApiPaths.articleById(id))
+                .contentType(APPLICATION_JSON)
+                .content(json(ArticleUpdateDto.builder().title("Title after update").build())))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.dateUpdated", notNullValue()))
+            .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+
+        String getBody = mockMvc.perform(get(ApiPaths.articleById(id))
+                .contentType(APPLICATION_JSON))
+            .andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+
+        assertThat(objectMapper.readTree(patchBody).get("dateUpdated"))
+            .isEqualTo(objectMapper.readTree(getBody).get("dateUpdated"));
+    }
+
+    @Test
     public void updateArticleSummary() throws Exception {
         ArticleUpdateDto articleUpdateDto = ArticleUpdateDto.builder()
                 .summary("Some summary value")

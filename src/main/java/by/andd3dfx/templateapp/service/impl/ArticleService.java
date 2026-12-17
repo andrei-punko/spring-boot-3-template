@@ -42,7 +42,8 @@ public class ArticleService implements IArticleService {
         return articleRepository.findById(id)
             .map(article -> {
                 articleMapper.toArticle(articleUpdateDto, article);
-                Article savedArticle = articleRepository.save(article);
+                // Flush so @PreUpdate refreshes dateUpdated before mapping the response.
+                Article savedArticle = articleRepository.saveAndFlush(article);
                 return articleMapper.toArticleDto(savedArticle);
             }).orElseThrow(() -> new ArticleNotFoundException(id));
     }
