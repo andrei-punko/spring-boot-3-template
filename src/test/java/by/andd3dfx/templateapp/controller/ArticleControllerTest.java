@@ -547,7 +547,10 @@ class ArticleControllerTest {
         mockMvc.perform(post(ApiPaths.ARTICLES)
                 .contentType(APPLICATION_JSON)
                 .content("{ \"title\": "))
-            .andExpect(status().isBadRequest());
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code", is("BAD_REQUEST")))
+            .andExpect(jsonPath("$.message", notNullValue()))
+            .andExpect(jsonPath("$.timestamp", notNullValue()));
     }
 
     @Test
@@ -555,7 +558,20 @@ class ArticleControllerTest {
         mockMvc.perform(patch(ApiPaths.articleById(2))
                 .contentType(APPLICATION_JSON)
                 .content("not-json"))
-            .andExpect(status().isBadRequest());
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code", is("BAD_REQUEST")))
+            .andExpect(jsonPath("$.message", notNullValue()))
+            .andExpect(jsonPath("$.timestamp", notNullValue()));
+    }
+
+    @Test
+    public void readArticleWithInvalidIdReturnsBadRequest() throws Exception {
+        mockMvc.perform(get(ApiPaths.ARTICLES + "/not-a-number")
+                .contentType(APPLICATION_JSON))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code", is("BAD_REQUEST")))
+            .andExpect(jsonPath("$.message", notNullValue()))
+            .andExpect(jsonPath("$.timestamp", notNullValue()));
     }
 
     @Test

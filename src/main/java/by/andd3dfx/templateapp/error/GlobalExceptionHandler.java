@@ -87,6 +87,24 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity.status(status).body(body);
     }
 
+    @Override
+    protected ResponseEntity<Object> handleExceptionInternal(
+            Exception ex,
+            Object body,
+            HttpHeaders headers,
+            HttpStatusCode statusCode,
+            WebRequest request) {
+        HttpStatus status = HttpStatus.resolve(statusCode.value());
+        String code = status != null ? status.name() : String.valueOf(statusCode.value());
+        var responseBody = new ExceptionResponse(ex.getMessage(), code, LocalDateTime.now(), null);
+        if (statusCode.is4xxClientError()) {
+            log.warn("Client error: {}", responseBody);
+        } else {
+            log.error("Error happens: {}", responseBody, ex);
+        }
+        return ResponseEntity.status(statusCode).headers(headers).body(responseBody);
+    }
+
     /**
      * 500.
      * Throw exception for any other unpredicted reason.
