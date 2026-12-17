@@ -2,6 +2,7 @@ package by.andd3dfx.templateapp.error;
 
 import by.andd3dfx.templateapp.error.dto.ExceptionResponse;
 import by.andd3dfx.templateapp.error.dto.ValidationFieldError;
+import by.andd3dfx.templateapp.error.exception.ConflictException;
 import by.andd3dfx.templateapp.error.exception.NotFoundException;
 import by.andd3dfx.templateapp.error.exception.UnauthorizedException;
 import lombok.extern.slf4j.Slf4j;
@@ -50,8 +51,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     /**
      * 409.
      */
-    @ExceptionHandler({IllegalArgumentException.class, IllegalStateException.class})
-    public ResponseEntity<ExceptionResponse> handleIllegalExceptions(RuntimeException ex) {
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ExceptionResponse> handleConflictException(ConflictException ex) {
         return buildResponseEntity(ex, HttpStatus.CONFLICT);
     }
 

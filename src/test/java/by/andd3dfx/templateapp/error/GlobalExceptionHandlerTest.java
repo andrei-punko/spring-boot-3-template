@@ -1,6 +1,7 @@
 package by.andd3dfx.templateapp.error;
 
 import by.andd3dfx.templateapp.error.dto.ExceptionResponse;
+import by.andd3dfx.templateapp.error.exception.ConflictException;
 import by.andd3dfx.templateapp.error.exception.NotFoundException;
 import by.andd3dfx.templateapp.error.exception.UnauthorizedException;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,23 +45,12 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    void handleIllegalArgumentException() {
-        var result = handler.handleIllegalExceptions(new IllegalArgumentException("bad arg"));
+    void handleConflictException() {
+        var result = handler.handleConflictException(new ConflictException("conflict"));
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
         ExceptionResponse body = result.getBody();
         assertThat(body).isNotNull();
-        assertThat(body.getMessage()).isEqualTo("bad arg");
-        assertThat(body.getCode()).isEqualTo("CONFLICT");
-        assertThat(body.getTimestamp()).isNotNull();
-    }
-
-    @Test
-    void handleIllegalStateException() {
-        var result = handler.handleIllegalExceptions(new IllegalStateException("bad state"));
-        assertThat(result.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
-        ExceptionResponse body = result.getBody();
-        assertThat(body).isNotNull();
-        assertThat(body.getMessage()).isEqualTo("bad state");
+        assertThat(body.getMessage()).isEqualTo("conflict");
         assertThat(body.getCode()).isEqualTo("CONFLICT");
         assertThat(body.getTimestamp()).isNotNull();
     }
